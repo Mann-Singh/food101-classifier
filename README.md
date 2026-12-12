@@ -82,13 +82,13 @@ Experiments are currently in progress.
 
 ## Individual Contributions
 
-### Member 1
+### Manjot Singh
 - Dataset preparation and preprocessing
 - Custom CNN architecture
 - Shared training pipeline
 - CNN experiments and analysis
 
-### Member 2
+### Nicholas Chang
 - ResNet-18 architecture and fine-tuning
 - Evaluation pipeline
 - Experimental visualizations
