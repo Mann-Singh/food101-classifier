@@ -1,7 +1,11 @@
 import random
 import numpy as np
 import torch
+import json
 
+def load_config(path="config.json"):
+    with open(path, "r") as f:
+        return json.load(f)
 
 def get_device():
     if torch.cuda.is_available():
