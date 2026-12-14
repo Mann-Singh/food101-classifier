@@ -1,7 +1,7 @@
 import argparse
 
 from src.dataset import get_dataloaders
-from src.cnn import CustomCNN
+from src.cnn import CustomCNN, BaselineCNN
 from src.train import fit
 from src.utils import (
     load_config,
@@ -16,7 +16,7 @@ def main():
 
     parser.add_argument(
         "--model",
-        choices=["cnn", "resnet"],
+        choices=["cnn", "cnn_baseline", "resnet"],
         default="cnn"
     )
 
@@ -39,6 +39,8 @@ def main():
 
     if args.model == "cnn":
         model = CustomCNN(config["num_classes"])
+    elif args.model == "cnn_baseline":
+        model = BaselineCNN(config["num_classes"])
     else:
         from src.resnet import build_resnet
         model = build_resnet(config["num_classes"])
