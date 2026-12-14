@@ -1,9 +1,35 @@
+import argparse
+
 from src.dataset import get_dataloaders
-from src.utils import load_config, get_device, set_seed
-from src.dataset import get_dataloaders, verify_distribution, export_split_manifest
+from src.cnn import CustomCNN
+from src.train import fit
+from src.utils import (
+    load_config,
+    get_device,
+    set_seed,
+    count_parameters
+)
+
 
 def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--model",
+        choices=["cnn", "resnet"],
+        default="cnn"
+    )
+
+    parser.add_argument("--epochs", type=int, default=None)
+
+    args = parser.parse_args()
+
     config = load_config()
+    config["model_name"] = args.model
+
+    if args.epochs is not None:
+        config[args.model]["epochs"] = args.epochs
+
     set_seed(config["seed"])
     device = get_device()
 
@@ -11,34 +37,28 @@ def main():
 
     train_loader, val_loader, test_loader = get_dataloaders(config)
 
-    print("Training images:", len(train_loader.dataset))
-    print("Validation images:", len(val_loader.dataset))
-    print("Testing images:", len(test_loader.dataset))
+    if args.model == "cnn":
+        model = CustomCNN(config["num_classes"])
+    else:
+        from src.resnet import build_resnet
+        model = build_resnet(config["num_classes"])
 
-    print("Training batches:", len(train_loader))
-    print("Validation batches:", len(val_loader))
-    print("Testing batches:", len(test_loader))
+    model = model.to(device)
 
-    images, labels = next(iter(train_loader))
+    print("Model:", args.model)
+    print("Trainable parameters:", count_parameters(model))
 
-    print("Image batch shape:", images.shape)
-    print("Label batch shape:", labels.shape)
-    print("Labels:", labels)
-    print("\nTraining distribution:")
+    history = fit(
+        model,
+        train_loader,
+        val_loader,
+        config,
+        device
+    )
 
-    verify_distribution(train_loader.dataset, config["classes"])
+    print("\nTraining complete")
+    print(f"Best validation accuracy: {max(history['val_acc']):.2%}")
 
-    print("\nValidation distribution:")
-    verify_distribution(val_loader.dataset, config["classes"])
 
-    print("\nTesting distribution:")
-    verify_distribution(test_loader.dataset, config["classes"])
-    
-    export_split_manifest(
-    train_loader,
-    val_loader,
-    test_loader,
-    config["classes"]
-)
 if __name__ == "__main__":
     main()

@@ -24,3 +24,10 @@ def set_seed(seed=42):
 
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+def count_parameters(model):
+    return sum(
+        p.numel()
+        for p in model.parameters()
+        if p.requires_grad
+    )
