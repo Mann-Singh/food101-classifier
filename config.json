@@ -31,7 +31,7 @@
     "batch_size": 32,
     "num_workers": 0,
     "cnn": {
-        "epochs": 15,
+        "epochs": 34,
         "learning_rate": 0.001
     },
     "resnet": {

@@ -112,6 +112,10 @@ def fit(model, train_loader, val_loader, config, device):
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     results_dir.mkdir(parents=True, exist_ok=True)
 
+    # Record the settings used for this run, including any --epochs override
+    with open(results_dir / "config.json", "w") as f:
+        json.dump(config, f, indent=4)
+
     best_acc = -1.0
 
     for epoch in range(1, EPOCHS + 1):
