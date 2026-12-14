@@ -35,7 +35,7 @@
         "learning_rate": 0.001
     },
     "cnn_baseline": {
-        "epochs": 15,
+        "epochs": 34,
         "learning_rate": 0.001
     },
     "resnet": {
