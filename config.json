@@ -31,6 +31,10 @@
     "batch_size": 32,
     "num_workers": 0,
     "cnn": {
+        "epochs": 34,
+        "learning_rate": 0.001
+    },
+    "cnn_baseline": {
         "epochs": 15,
         "learning_rate": 0.001
     },

@@ -1,0 +1,43 @@
+{
+    "seed": 42,
+    "data_dir": "data",
+    "checkpoint_dir": "checkpoints",
+    "results_dir": "results",
+    "num_classes": 20,
+    "classes": [
+        "pizza",
+        "hamburger",
+        "hot_dog",
+        "french_fries",
+        "fried_rice",
+        "risotto",
+        "paella",
+        "spaghetti_bolognese",
+        "spaghetti_carbonara",
+        "lasagna",
+        "ramen",
+        "pho",
+        "sushi",
+        "sashimi",
+        "pancakes",
+        "waffles",
+        "cheesecake",
+        "chocolate_cake",
+        "ice_cream",
+        "cup_cakes"
+    ],
+    "validation_fraction": 0.2,
+    "image_size": 224,
+    "batch_size": 32,
+    "num_workers": 0,
+    "cnn": {
+        "epochs": 34,
+        "learning_rate": 0.001
+    },
+    "resnet": {
+        "epochs": 15,
+        "learning_rate": 0.0001,
+        "pretrained": true
+    },
+    "model_name": "cnn"
+}
