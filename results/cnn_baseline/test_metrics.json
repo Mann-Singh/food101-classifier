@@ -1,0 +1,193 @@
+{
+    "model": "cnn_baseline",
+    "test_images": 5000,
+    "accuracy": 0.6616,
+    "macro_f1": 0.6629079388349539,
+    "per_class": {
+        "pizza": {
+            "precision": 0.796875,
+            "recall": 0.612,
+            "f1-score": 0.6923076923076923,
+            "support": 250.0
+        },
+        "hamburger": {
+            "precision": 0.4935897435897436,
+            "recall": 0.616,
+            "f1-score": 0.5480427046263345,
+            "support": 250.0
+        },
+        "hot_dog": {
+            "precision": 0.4414715719063545,
+            "recall": 0.528,
+            "f1-score": 0.4808743169398907,
+            "support": 250.0
+        },
+        "french_fries": {
+            "precision": 0.6470588235294118,
+            "recall": 0.792,
+            "f1-score": 0.7122302158273381,
+            "support": 250.0
+        },
+        "fried_rice": {
+            "precision": 0.6637554585152838,
+            "recall": 0.608,
+            "f1-score": 0.6346555323590815,
+            "support": 250.0
+        },
+        "risotto": {
+            "precision": 0.6153846153846154,
+            "recall": 0.608,
+            "f1-score": 0.6116700201207244,
+            "support": 250.0
+        },
+        "paella": {
+            "precision": 0.49311926605504586,
+            "recall": 0.86,
+            "f1-score": 0.6268221574344023,
+            "support": 250.0
+        },
+        "spaghetti_bolognese": {
+            "precision": 0.7966101694915254,
+            "recall": 0.752,
+            "f1-score": 0.7736625514403292,
+            "support": 250.0
+        },
+        "spaghetti_carbonara": {
+            "precision": 0.8848920863309353,
+            "recall": 0.492,
+            "f1-score": 0.6323907455012854,
+            "support": 250.0
+        },
+        "lasagna": {
+            "precision": 0.6842105263157895,
+            "recall": 0.416,
+            "f1-score": 0.5174129353233831,
+            "support": 250.0
+        },
+        "ramen": {
+            "precision": 0.7142857142857143,
+            "recall": 0.74,
+            "f1-score": 0.7269155206286837,
+            "support": 250.0
+        },
+        "pho": {
+            "precision": 0.83203125,
+            "recall": 0.852,
+            "f1-score": 0.841897233201581,
+            "support": 250.0
+        },
+        "sushi": {
+            "precision": 0.7894736842105263,
+            "recall": 0.72,
+            "f1-score": 0.7531380753138075,
+            "support": 250.0
+        },
+        "sashimi": {
+            "precision": 0.7875457875457875,
+            "recall": 0.86,
+            "f1-score": 0.8221797323135756,
+            "support": 250.0
+        },
+        "pancakes": {
+            "precision": 0.8214285714285714,
+            "recall": 0.644,
+            "f1-score": 0.7219730941704036,
+            "support": 250.0
+        },
+        "waffles": {
+            "precision": 0.9210526315789473,
+            "recall": 0.56,
+            "f1-score": 0.6965174129353234,
+            "support": 250.0
+        },
+        "cheesecake": {
+            "precision": 0.6605504587155964,
+            "recall": 0.576,
+            "f1-score": 0.6153846153846154,
+            "support": 250.0
+        },
+        "chocolate_cake": {
+            "precision": 0.6,
+            "recall": 0.756,
+            "f1-score": 0.6690265486725664,
+            "support": 250.0
+        },
+        "ice_cream": {
+            "precision": 0.4902597402597403,
+            "recall": 0.604,
+            "f1-score": 0.5412186379928315,
+            "support": 250.0
+        },
+        "cup_cakes": {
+            "precision": 0.6437246963562753,
+            "recall": 0.636,
+            "f1-score": 0.6398390342052314,
+            "support": 250.0
+        },
+        "accuracy": 0.6616,
+        "macro avg": {
+            "precision": 0.6888659897749931,
+            "recall": 0.6616,
+            "f1-score": 0.6629079388349539,
+            "support": 5000.0
+        },
+        "weighted avg": {
+            "precision": 0.6888659897749931,
+            "recall": 0.6616,
+            "f1-score": 0.662907938834954,
+            "support": 5000.0
+        }
+    },
+    "top_confusions": [
+        {
+            "true": "fried_rice",
+            "predicted": "paella",
+            "count": 68
+        },
+        {
+            "true": "spaghetti_carbonara",
+            "predicted": "risotto",
+            "count": 45
+        },
+        {
+            "true": "hamburger",
+            "predicted": "hot_dog",
+            "count": 36
+        },
+        {
+            "true": "french_fries",
+            "predicted": "hot_dog",
+            "count": 34
+        },
+        {
+            "true": "cup_cakes",
+            "predicted": "ice_cream",
+            "count": 34
+        },
+        {
+            "true": "ice_cream",
+            "predicted": "chocolate_cake",
+            "count": 31
+        },
+        {
+            "true": "cheesecake",
+            "predicted": "chocolate_cake",
+            "count": 30
+        },
+        {
+            "true": "hot_dog",
+            "predicted": "hamburger",
+            "count": 29
+        },
+        {
+            "true": "risotto",
+            "predicted": "paella",
+            "count": 28
+        },
+        {
+            "true": "lasagna",
+            "predicted": "pizza",
+            "count": 26
+        }
+    ]
+}
