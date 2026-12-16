@@ -26,14 +26,15 @@ from src.dataset import get_dataloaders
 from src.utils import get_device, load_config
 
 
-def build_model(name, num_classes):
+def build_model(name, num_classes, config = None):
     if name == "cnn":
         return CustomCNN(num_classes)
     if name == "cnn_baseline":
         return BaselineCNN(num_classes)
 
     from src.resnet import build_resnet
-    return build_resnet(num_classes)
+    arch = config["resnet"]["arch"] if config else "resnet50"
+    return build_resnet(num_classes, arch)
 
 
 def predict(model, loader, device):
@@ -162,7 +163,7 @@ def main():
 
     _, _, test_loader = get_dataloaders(config)
 
-    model = build_model(args.model, config["num_classes"])
+    model = build_model(args.model, config["num_classes"], config)
     model.load_state_dict(
         torch.load(checkpoint, map_location="cpu", weights_only=True)
     )
