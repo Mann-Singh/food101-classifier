@@ -64,14 +64,18 @@ def main():
     )
 
     # 3. Build the model
-    model = build_model(args.model, config["num_classes"]).to(device)
+    model = build_model(args.model, config["num_classes"], config).to(device)
     print("Model:", args.model)
     print(model)
     print("Trainable parameters:", count_parameters(model))
 
     # 4. Train (loss and optimizer are set up in src/train.py)
     if not args.eval_only:
-        fit(model, train_loader, val_loader, config, device)
+        if args.model == "resnet":
+            from src.resnet import fit_resnet
+            fit_resnet(model, train_loader, val_loader, config, device)
+        else:
+            fit(model, train_loader, val_loader, config, device)
 
     # 5. Learning curves
     with open(results_dir / "history.json") as f:
