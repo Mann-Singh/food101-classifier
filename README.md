@@ -1,50 +1,50 @@
 # Food-101 Image Classification
 
-A PyTorch-based image classification project comparing a
-convolutional neural network trained from scratch with a
-pretrained ResNet-18 transfer-learning model.
+A PyTorch project comparing two convolutional neural networks trained from scratch with an ImageNet-pretrained ResNet-50 fine-tuned for food image classification.
 
-**Status:** the from-scratch CNNs are trained and evaluated.
-The ResNet-18 model is not implemented yet.
+We use a 20-class subset of Food-101 and evaluate each model on the same train, validation, and test split.
 
-## Project Objectives
+## Results
 
-- Classify images across 20 selected Food-101 categories.
-- Train custom CNNs from scratch (a baseline and a larger model).
-- Train and fine-tune a pretrained ResNet-18.
-- Compare both models using identical dataset splits.
-- Evaluate accuracy, macro-F1, confusion matrices,
-  learning curves, and representative prediction errors.
+| Model | Parameters | Epochs | Best validation accuracy | Test accuracy | Test macro-F1 |
+|---|---:|---:|---:|---:|---:|
+| Baseline CNN | 424,852 | 50 | 66.80% (epoch 41) | 71.48% | 0.7143 |
+| CNN | 1,441,716 | 50 | 73.10% (epoch 48) | 78.16% | 0.7805 |
+| ResNet-50 | 23,549,012 | 15 (3 + 12) | 90.07% (epoch 12) | 93.32% | 0.9331 |
+
+The ResNet-50 uses ImageNet-pretrained weights and is fine-tuned in two stages. Its comparison with the CNNs reflects both pretraining and differences in architecture and training settings.
 
 ## Dataset
 
-Food-101 contains 101,000 images across 101 food categories.
+Food-101 contains 101,000 images across 101 food categories. This project uses the following 20 classes:
 
-This project uses a subset of 20 categories containing
-20,000 images.
+`pizza`, `hamburger`, `hot_dog`, `french_fries`, `fried_rice`, `risotto`, `paella`, `spaghetti_bolognese`, `spaghetti_carbonara`, `lasagna`, `ramen`, `pho`, `sushi`, `sashimi`, `pancakes`, `waffles`, `cheesecake`, `chocolate_cake`, `ice_cream`, `cup_cakes`
 
-Dataset:
-https://www.kaggle.com/datasets/dansbecker/food-101
-
-The 20 classes are: pizza, hamburger, hot_dog, french_fries,
-fried_rice, risotto, paella, spaghetti_bolognese,
-spaghetti_carbonara, lasagna, ramen, pho, sushi, sashimi,
-pancakes, waffles, cheesecake, chocolate_cake, ice_cream,
-cup_cakes.
-
-### Dataset Split
-
-| Split | Images | Per class |
-|-------|--------|-----------|
+| Split | Images | Images per class |
+|---|---:|---:|
 | Training | 12,000 | 600 |
 | Validation | 3,000 | 150 |
-| Testing | 5,000 | 250 |
+| Test | 5,000 | 250 |
 
-The split is stratified and generated with seed 42, so every
-model uses the same images. `splits.csv` lists the assignment
-of each image.
+The 750 official training images per class are split into training and validation sets using stratification and random seed 42. The official test images form the test set. The split manifest is saved as `splits.csv`.
 
-## Installation
+Images are resized or cropped to 224×224 and normalized using ImageNet mean and standard deviation. Training images use random resized crops, horizontal flips, and rotations up to 10 degrees. Validation and test images use resizing and center cropping.
+
+## Models
+
+### Baseline CNN
+
+A four-block sequential CNN with one convolution per block. It uses batch normalization, ReLU, max pooling, global average pooling, and dropout.
+
+### CNN
+
+A deeper sequential CNN with two convolutions per block. It uses batch normalization, ReLU, max pooling, adaptive average pooling, and dropout. The baseline and larger CNN differ in both depth and classifier design.
+
+### ResNet-50
+
+A torchvision ResNet-50 initialized with ImageNet weights. The final 1,000-class layer is replaced with dropout and a 20-class linear layer. Training first freezes the backbone and trains the new classification head for 3 epochs. It then fine-tunes the full model for 12 epochs, using separate learning rates for the head and backbone.
+
+## Setup
 
 Python 3.11 is recommended.
 
@@ -52,101 +52,71 @@ Python 3.11 is recommended.
 git clone https://github.com/Mann-Singh/food101-classifier.git
 cd food101-classifier
 
-conda create -n food101 python=3.11 -y
-conda activate food101
+python -m venv .venv
+source .venv/bin/activate        # macOS/Linux
+# .venv\Scripts\activate         # Windows
 
 pip install -r requirements.txt
 ```
 
-## Dataset Download
-
-`main.py` downloads Food-101 into `data/` through torchvision
-on its first run. To use the Kaggle copy instead, run this
-first:
+The dataset is downloaded through torchvision on the first run. To use the Kaggle copy instead, run:
 
 ```bash
 python download.py
 ```
 
-## Training
+## Training and evaluation
 
-These commands train each model with the number of epochs used
-for the results below, then evaluate it on the test set:
+Train each model and evaluate its best-validation checkpoint on the test set:
 
 ```bash
+python main.py --model cnn_baseline --epochs 50
 python main.py --model cnn --epochs 50
-python main.py --model cnn_baseline --epochs 34
+python main.py --model resnet
 ```
 
-Other settings (batch size, learning rate, seed, classes) are in
-`config.json`. NVIDIA CUDA, Apple Silicon (MPS) and CPU are
-supported; the device is chosen automatically.
+The ResNet schedule is configured in `config.json` and runs for 3 head-training epochs followed by 12 fine-tuning epochs.
 
-Training overwrites that model's checkpoint and results. Results
-can differ slightly between runs, even with a fixed seed.
-
-## Evaluation
-
-To evaluate a saved checkpoint without retraining:
+To evaluate a previously saved checkpoint without retraining:
 
 ```bash
-python main.py --model cnn --eval-only
 python main.py --model cnn_baseline --eval-only
+python main.py --model cnn --eval-only
+python main.py --model resnet --eval-only
 ```
 
-Checkpoints are saved in `checkpoints/` and are not included in
-the repository, so train the model first on a fresh clone.
+Model settings, class names, batch size, and random seed are in `config.json`. The code selects CUDA, Apple Silicon MPS, or CPU automatically. GPU operations may produce small differences between runs.
 
-Each run writes these to `results/<model>/`:
+## Outputs
 
-- `test_metrics.json`: accuracy, macro-F1, per-class scores and
-  most common confusions
-- `confusion_matrix.png` and `.csv`
-- `learning_curves.png` and `history.json`
-- `first_predictions.png` and `errors_1.png` to `errors_3.png`
-- `predictions.csv`: the prediction for every test image
+Each run saves its checkpoint under `checkpoints/` and results under `results/<model>/`, including:
 
-## Results
+- `history.json` and `learning_curves.png`
+- `test_metrics.json` with accuracy, macro-F1, per-class metrics, and common confusions
+- `confusion_matrix.csv` and `confusion_matrix.png`
+- `predictions.csv`
+- `first_predictions.png` and `errors_1.png` through `errors_3.png`
 
-| Model | Parameters | Epochs | Best validation accuracy | Test accuracy | Test macro-F1 |
-|-------|------------|--------|--------------------------|---------------|---------------|
-| Baseline CNN | 424,852 | 34 | 62.03% | 66.16% | 0.6629 |
-| CNN | 1,441,716 | 50 | 73.10% | 78.16% | 0.7805 |
-| ResNet-18 | - | - | - | - | - |
+Checkpoints are not included in the repository. Train a model before using its `--eval-only` command.
 
-The two CNNs were trained for different numbers of epochs. At
-34 epochs, their best validation accuracies were 62.03%
-(baseline) and 70.27% (CNN).
+## Repository structure
 
-Most common test confusions for the CNN (true → predicted):
+| Path | Description |
+|---|---|
+| `main.py` | Training, evaluation, and visualization entry point |
+| `config.json` | Dataset, model, and training settings |
+| `download.py` | Optional Kaggle dataset setup |
+| `splits.csv` | Saved dataset split manifest |
+| `src/dataset.py` | Dataset loading, split, and image transforms |
+| `src/cnn.py` | Baseline and larger CNN architectures |
+| `src/resnet.py` | ResNet construction and fine-tuning |
+| `src/train.py` | CNN training loop |
+| `src/evaluate.py` | Test metrics and confusion matrices |
+| `src/visualize.py` | Learning curves and prediction/error figures |
+| `results/` | Model histories, metrics, and generated figures |
 
-- fried_rice → paella (33 of 250)
-- chocolate_cake → cheesecake (31)
-- pizza → lasagna (27)
-- sashimi → sushi (25)
+## Individual contributions
 
-## Project Structure
+**Manjot Singh:** dataset pipeline and split; baseline and larger CNN architectures; shared training loop; CNN training, evaluation, plots, and analysis.
 
-| File | Purpose |
-|------|---------|
-| `main.py` | Runs setup, data, model, training and evaluation |
-| `src/dataset.py` | Data download, split and transforms |
-| `src/cnn.py` | Baseline CNN and CNN |
-| `src/resnet.py` | ResNet-18 (not yet implemented) |
-| `src/train.py` | Loss, optimizer and training loop |
-| `src/evaluate.py` | Test metrics and confusion matrix |
-| `src/visualize.py` | Learning curves and example predictions |
-| `src/utils.py` | Config, device and seed helpers |
-
-## Individual Contributions
-
-### Manjot Singh
-- Dataset preparation and preprocessing
-- Baseline CNN and CNN architectures
-- Shared training pipeline
-- CNN experiments and analysis
-
-### Nicholas Chang
-- ResNet-18 architecture and fine-tuning 
-- ResNet experiments and analysis 
-- Evaluation pipeline and visualizations
+**Nicholas Chang:** ResNet-50 implementation and fine-tuning; ResNet training and evaluation settings; ResNet results and figures.
